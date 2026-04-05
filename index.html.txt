@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+
+<html lang="it">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+  <meta name="theme-color" content="#F5F0E8"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="Strato"/>
+  <title>Strato</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,600&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --paper:#F5F0E8;--paper-2:#EDE8DE;--paper-3:#E4DED2;
+      --ink:#18160F;--ink-2:#3B3830;--ink-3:#7A7568;--ink-4:#B0AA9E;
+      --accent:#B8291E;--rule:#D4CFC4;
+      --serif:'Playfair Display',Georgia,serif;
+      --body:'Source Serif 4',Georgia,serif;
+      --sans:'DM Sans',system-ui,sans-serif;
+      --safe-top:env(safe-area-inset-top,0px);
+      --safe-bottom:env(safe-area-inset-bottom,0px);
+    }
+    html{font-size:16px}
+    body{background:var(--paper);color:var(--ink);font-family:var(--body);-webkit-font-smoothing:antialiased;min-height:100dvh;padding-bottom:calc(68px + var(--safe-bottom));padding-top:var(--safe-top);overscroll-behavior:none}
+
+```
+header{position:sticky;top:0;z-index:200;background:var(--paper);padding:0 18px}
+.header-top{display:flex;align-items:baseline;justify-content:space-between;padding:12px 0 4px;border-bottom:3px double var(--ink)}
+.masthead{font-family:var(--serif);font-size:2rem;font-weight:700;letter-spacing:-0.02em;line-height:1}
+.masthead span{color:var(--accent)}
+.header-meta{font-family:var(--sans);font-size:0.6rem;font-weight:300;color:var(--ink-3);text-align:right;letter-spacing:0.04em;text-transform:uppercase}
+.header-meta .date{display:block;font-size:0.68rem;font-weight:500;color:var(--ink-2)}
+
+.tabs-wrapper{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:7px 0 0;border-bottom:1px solid var(--rule)}
+.tabs-wrapper::-webkit-scrollbar{display:none}
+.tabs{display:flex;width:max-content;padding:0 2px}
+.tab{font-family:var(--sans);font-size:0.68rem;font-weight:500;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-3);padding:5px 13px 7px;cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:color .2s,border-color .2s}
+.tab.active{color:var(--ink);border-bottom-color:var(--accent)}
+
+.refresh-bar{display:flex;align-items:center;justify-content:space-between;padding:5px 18px;background:var(--paper-2);border-bottom:1px solid var(--rule)}
+.refresh-info{font-family:var(--sans);font-size:0.6rem;color:var(--ink-3);letter-spacing:.03em}
+.refresh-btn{font-family:var(--sans);font-size:0.6rem;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);background:none;border:none;cursor:pointer;padding:4px 0}
+
+main{padding:0 18px}
+.section-panel{display:none;animation:fadeIn .25s ease}
+.section-panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+.loading-state{padding:56px 0;text-align:center}
+.loading-dots{display:inline-flex;gap:6px}
+.loading-dots span{width:6px;height:6px;background:var(--ink-4);border-radius:50%;animation:pulse 1.2s ease-in-out infinite}
+.loading-dots span:nth-child(2){animation-delay:.2s}
+.loading-dots span:nth-child(3){animation-delay:.4s}
+@keyframes pulse{0%,80%,100%{opacity:.3;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+.loading-text{font-family:var(--sans);font-size:.72rem;color:var(--ink-3);margin-top:10px;letter-spacing:.05em}
+
+.error-state{padding:36px 0;text-align:center}
+.error-state p{font-family:var(--sans);font-size:.78rem;color:var(--ink-3);line-height:1.8}
+.error-state .retry-btn{margin-top:14px;display:inline-block;font-family:var(--sans);font-size:.68rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);background:none;border:1px solid var(--accent);padding:7px 16px;cursor:pointer}
+
+.articles-grid{padding:14px 0}
+.source-tag{font-family:var(--sans);font-size:.58rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.meta{font-family:var(--sans);font-size:.6rem;color:var(--ink-3);letter-spacing:.02em}
+
+.article-lead{padding:18px 0 16px;border-bottom:1px solid var(--rule);cursor:pointer}
+.article-lead:active{opacity:.7}
+.lead-img{width:100%;height:190px;object-fit:cover;margin-bottom:12px;display:block;background:var(--paper-3)}
+.article-lead h2{font-family:var(--serif);font-size:1.5rem;font-weight:700;line-height:1.25;letter-spacing:-.01em;color:var(--ink);margin-bottom:7px}
+.article-lead .excerpt{font-family:var(--body);font-size:.86rem;font-weight:300;line-height:1.6;color:var(--ink-2);margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+.article-card{display:grid;grid-template-columns:1fr auto;gap:10px;padding:12px 0;border-bottom:1px solid var(--rule);cursor:pointer;align-items:start}
+.article-card:active{opacity:.7}
+.article-card h3{font-family:var(--serif);font-size:.95rem;font-weight:600;line-height:1.35;color:var(--ink);margin-bottom:4px}
+.thumb{width:68px;height:68px;object-fit:cover;background:var(--paper-3);display:block;flex-shrink:0}
+
+.article-small{padding:10px 0;border-bottom:1px solid var(--rule);cursor:pointer}
+.article-small:active{opacity:.7}
+.article-small .source-tag{color:var(--ink-3)}
+.article-small h4{font-family:var(--body);font-size:.86rem;font-weight:400;line-height:1.4;color:var(--ink-2)}
+
+.section-divider{font-family:var(--sans);font-size:.58rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-4);padding:12px 0 5px;border-bottom:1px solid var(--rule)}
+
+/* FONTI */
+.fonti-note{font-family:var(--sans);font-size:.65rem;color:var(--ink-3);line-height:1.6;margin:14px 0 6px;padding:10px 12px;border-left:2px solid var(--rule)}
+.add-fonte-form{margin:16px 0 10px;padding:16px;background:var(--paper-2);border:1px solid var(--rule)}
+.add-fonte-form h3{font-family:var(--sans);font-size:.75rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin-bottom:12px}
+.form-field{margin-bottom:10px}
+.form-field label{font-family:var(--sans);font-size:.62rem;font-weight:500;color:var(--ink-3);letter-spacing:.04em;text-transform:uppercase;display:block;margin-bottom:4px}
+.form-field input,.form-field select{width:100%;font-family:var(--sans);font-size:.82rem;color:var(--ink);background:var(--paper);border:1px solid var(--rule);padding:8px 10px;outline:none;-webkit-appearance:none;border-radius:0}
+.form-field input:focus,.form-field select:focus{border-color:var(--ink-3)}
+.btn-add{width:100%;font-family:var(--sans);font-size:.72rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;background:var(--ink);color:var(--paper);border:none;padding:10px;cursor:pointer;margin-top:4px}
+.btn-add:active{background:var(--accent)}
+.fonti-section{margin:16px 0}
+.fonti-section-title{font-family:var(--serif);font-size:1rem;font-weight:600;color:var(--ink);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--rule)}
+.fonte-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--rule)}
+.fonte-info{flex:1;min-width:0}
+.fonte-name{font-family:var(--sans);font-size:.8rem;font-weight:500;color:var(--ink)}
+.fonte-url{font-family:var(--sans);font-size:.6rem;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn-remove{background:none;border:none;color:var(--ink-4);font-size:1.2rem;cursor:pointer;padding:4px;line-height:1;flex-shrink:0}
+.btn-remove:active{color:var(--accent)}
+
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:200;background:var(--paper);border-top:1px solid var(--rule);display:flex;padding-bottom:var(--safe-bottom)}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;padding:7px 4px 5px;cursor:pointer;border:none;background:none;gap:3px}
+.nav-item:active{opacity:.5}
+.nav-icon{font-size:1.1rem;line-height:1}
+.nav-label{font-family:var(--sans);font-size:.52rem;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.nav-item.active .nav-label{color:var(--accent)}
+
+.toast{position:fixed;bottom:calc(76px + var(--safe-bottom));left:50%;transform:translateX(-50%) translateY(16px);background:var(--ink);color:var(--paper);font-family:var(--sans);font-size:.7rem;padding:7px 16px;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;white-space:nowrap;z-index:300}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.proxy-badge{font-family:var(--sans);font-size:.55rem;color:var(--ink-4);margin-left:6px}
+```
+
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="masthead">Strato<span>.</span></div>
+    <div class="header-meta">
+      <span class="date" id="today-date"></span>
+      la realtà, a strati
+    </div>
+  </div>
+  <div class="tabs-wrapper">
+    <div class="tabs" id="tabs-container"></div>
+  </div>
+</header>
+
+<div class="refresh-bar" id="refresh-bar">
+  <span class="refresh-info" id="last-update">Caricamento…</span>
+  <button class="refresh-btn" onclick="refreshCurrent()">↺ Aggiorna</button>
+</div>
+
+<main id="main-content"></main>
+<nav class="bottom-nav" id="bottom-nav"></nav>
+<div class="toast" id="toast"></div>
+
+<script>
+// ─────────────────────────────────────────────────────────────────────────────
+// SOURCES
+// ─────────────────────────────────────────────────────────────────────────────
+const DEFAULT_SECTIONS = [
+  {
+    id:'italia', label:'Italia', icon:'🇮🇹', navLabel:'Italia',
+    feeds:[
+      {name:'ANSA',        url:'https://www.ansa.it/sito/notizie/politica/politica_rss.xml'},
+      {name:'Il Post',     url:'https://www.ilpost.it/feed/'},
+      {name:'HuffPost IT', url:'https://www.huffingtonpost.it/feeds/index.xml'},
+      {name:'Open',        url:'https://www.open.online/feed/'},
+      {name:'Fanpage',     url:'https://www.fanpage.it/feed/'},
+      {name:'Il Fatto',    url:'https://www.ilfattoquotidiano.it/feed/'},
+      {name:'Linkiesta',   url:'https://www.linkiesta.it/feed/'},
+      {name:'Sky TG24',    url:'https://tg24.sky.it/rss.xml'},
+    ]
+  },
+  {
+    id:'mondo', label:'Mondo', icon:'🌍', navLabel:'Mondo',
+    feeds:[
+      {name:'Reuters',        url:'https://feeds.reuters.com/reuters/worldNews'},
+      {name:'AP News',        url:'https://feeds.apnews.com/rss/apf-intlnews'},
+      {name:'BBC World',      url:'https://feeds.bbci.co.uk/news/world/rss.xml'},
+      {name:'The Guardian',   url:'https://www.theguardian.com/world/rss'},
+      {name:'Al Jazeera',     url:'https://www.aljazeera.com/xml/rss/all.xml'},
+      {name:'Internazionale', url:'https://www.internazionale.it/rss'},
+      {name:'Deutsche Welle', url:'https://rss.dw.com/rdf/rss-en-all'},
+      {name:'France 24',      url:'https://www.france24.com/en/rss'},
+    ]
+  },
+  {
+    id:'guerra', label:'Guerra & Conflitti', icon:'⚔️', navLabel:'Guerra',
+    feeds:[
+      {name:'Al Jazeera',    url:'https://www.aljazeera.com/xml/rss/all.xml'},
+      {name:'Reuters',       url:'https://feeds.reuters.com/reuters/worldNews'},
+      {name:'BBC',           url:'https://feeds.bbci.co.uk/news/world/rss.xml'},
+      {name:'AP News',       url:'https://feeds.apnews.com/rss/apf-intlnews'},
+      {name:'Deutsche Welle',url:'https://rss.dw.com/rdf/rss-en-all'},
+      {name:'Il Fatto',      url:'https://www.ilfattoquotidiano.it/feed/'},
+    ]
+  },
+  {
+    id:'tech', label:'Tech, AI & Robotica', icon:'🤖', navLabel:'Tech',
+    feeds:[
+      {name:'Wired IT',       url:'https://www.wired.it/rss'},
+      {name:'The Verge AI',   url:'https://www.theverge.com/rss/ai-artificial-intelligence/index.xml'},
+      {name:'MIT Tech Review',url:'https://www.technologyreview.com/feed/'},
+      {name:'Ars Technica',   url:'https://feeds.arstechnica.com/arstechnica/index'},
+      {name:'TechCrunch',     url:'https://techcrunch.com/feed/'},
+      {name:'ANSA Tech',      url:'https://www.ansa.it/sito/notizie/tecnologia/tecnologia_rss.xml'},
+    ]
+  },
+  {
+    id:'scienza', label:'Scienza & Ricerca', icon:'🔬', navLabel:'Scienza',
+    feeds:[
+      {name:'ANSA Scienza',         url:'https://www.ansa.it/sito/notizie/scienza/scienza_rss.xml'},
+      {name:'The Guardian Science', url:'https://www.theguardian.com/science/rss'},
+      {name:'AP Science',           url:'https://feeds.apnews.com/rss/apf-science'},
+      {name:'Scientific American',  url:'https://www.scientificamerican.com/feed/'},
+      {name:'EurekAlert',           url:'https://www.eurekalert.org/rss.xml'},
+      {name:'Nature News',          url:'https://www.nature.com/nature.rss'},
+    ]
+  },
+  {
+    id:'motori', label:'Motori', icon:'🚗', navLabel:'Motori',
+    feeds:[
+      {name:'Motor1 IT',   url:'https://it.motor1.com/rss/'},
+      {name:'Quattroruote',url:'https://www.quattroruote.it/rss/news.xml'},
+      {name:'Autoblog IT', url:'https://it.autoblog.com/rss.xml'},
+      {name:'InsideEVs',   url:'https://insideevs.com/rss/articles/'},
+      {name:'ANSA Motori', url:'https://www.ansa.it/sito/notizie/economia/auto/auto_rss.xml'},
+    ]
+  },
+  {
+    id:'futuro', label:'Futuro & Utopia', icon:'🔭', navLabel:'Futuro',
+    feeds:[
+      {name:'Dezeen',       url:'https://www.dezeen.com/feed/'},
+      {name:'Fast Company', url:'https://www.fastcompany.com/latest/rss'},
+      {name:'Wired US',     url:'https://www.wired.com/feed/rss'},
+      {name:'MIT News',     url:'https://news.mit.edu/rss/feed'},
+      {name:'ProductHunt',  url:'https://www.producthunt.com/feed'},
+      {name:'Domus',        url:'https://www.domusweb.it/en/rss.html'},
+    ]
+  },
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PROXY STRATEGIES
+// The key insight: we try multiple CORS proxies in sequence.
+// rss2json parses RSS → JSON for us (most reliable).
+// allorigins and corsproxy return raw XML we parse ourselves.
+// ─────────────────────────────────────────────────────────────────────────────
+const PROXIES = [
+  {
+    name: 'rss2json',
+    build: (url) => `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(url)}&count=12`,
+    parse: async (res) => {
+      const d = await res.json();
+      if (d.status !== 'ok' || !d.items?.length) throw new Error('empty');
+      return d.items.map(item => ({
+        title:   strip(item.title),
+        excerpt: strip(item.description || item.content || ''),
+        link:    item.link,
+        date:    item.pubDate,
+        image:   item.thumbnail || extractImg(item.description || item.content || ''),
+      }));
+    }
+  },
+  {
+    name: 'allorigins',
+    build: (url) => `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`,
+    parse: async (res) => {
+      const d = await res.json();
+      if (!d.contents) throw new Error('empty');
+      return parseXML(d.contents);
+    }
+  },
+  {
+    name: 'corsproxy',
+    build: (url) => `https://corsproxy.io/?${encodeURIComponent(url)}`,
+    parse: async (res) => {
+      const txt = await res.text();
+      return parseXML(txt);
+    }
+  },
+  {
+    name: 'jsonp-rss',
+    build: (url) => `https://feedproxy.google.com/${encodeURIComponent(url)}`,
+    parse: async (res) => {
+      const txt = await res.text();
+      return parseXML(txt);
+    }
+  }
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────────────────────────────────────
+const STORE_KEY = 'strato_sources_v3';
+let sections = loadSections();
+let current  = 0;
+let cache    = {};
+let workingProxy = null; // remember which proxy worked last
+
+function loadSections() {
+  try {
+    const s = localStorage.getItem(STORE_KEY);
+    if (s) return JSON.parse(s);
+  } catch {}
+  return JSON.parse(JSON.stringify(DEFAULT_SECTIONS));
+}
+function saveSections() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(sections)); } catch {}
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────────────────────────────────────
+function init() {
+  document.getElementById('today-date').textContent =
+    new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  buildTabs(); buildNav(); buildPanels();
+  loadSection(0);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// BUILD
+// ─────────────────────────────────────────────────────────────────────────────
+function buildTabs() {
+  const c = document.getElementById('tabs-container');
+  c.innerHTML = '';
+  [...sections, {id:'fonti',label:'Fonti ✦'}].forEach((s,i) => {
+    const b = document.createElement('button');
+    b.className = 'tab'+(i===0?' active':'');
+    b.textContent = s.label;
+    b.onclick = () => go(i);
+    c.appendChild(b);
+  });
+}
+
+function buildNav() {
+  const nav = document.getElementById('bottom-nav');
+  nav.innerHTML = '';
+  [{icon:'🇮🇹',label:'Italia',idx:0},{icon:'🌍',label:'Mondo',idx:1},
+   {icon:'🤖',label:'Tech',idx:3},{icon:'🔬',label:'Scienza',idx:4},
+   {icon:'⚙️',label:'Fonti',idx:sections.length}]
+  .forEach((n,i) => {
+    const b = document.createElement('button');
+    b.className = 'nav-item'+(i===0?' active':'');
+    b.innerHTML = `<span class="nav-icon">${n.icon}</span><span class="nav-label">${n.label}</span>`;
+    b.dataset.target = n.idx;
+    b.onclick = () => go(n.idx);
+    nav.appendChild(b);
+  });
+}
+
+function buildPanels() {
+  const main = document.getElementById('main-content');
+  main.innerHTML = '';
+  sections.forEach((s,i) => {
+    const p = document.createElement('div');
+    p.className = 'section-panel'+(i===0?' active':'');
+    p.id = 'panel-'+s.id;
+    p.innerHTML = loadingHTML();
+    main.appendChild(p);
+  });
+  const fp = document.createElement('div');
+  fp.className = 'section-panel';
+  fp.id = 'panel-fonti';
+  fp.innerHTML = buildFontiHTML();
+  main.appendChild(fp);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// NAVIGATION
+// ─────────────────────────────────────────────────────────────────────────────
+function go(idx) {
+  current = idx;
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active',i===idx));
+  document.querySelectorAll('.tab')[idx]?.scrollIntoView({inline:'center',behavior:'smooth'});
+  document.querySelectorAll('.nav-item').forEach(b => {
+    b.classList.toggle('active', parseInt(b.dataset.target) === idx);
+  });
+  document.querySelectorAll('.section-panel').forEach((p,i) => p.classList.toggle('active',i===idx));
+  const isFonti = idx === sections.length;
+  document.getElementById('refresh-bar').style.display = isFonti ? 'none' : 'flex';
+  if (!isFonti && !cache[sections[idx].id]) loadSection(idx);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FETCH — tries proxies in order, uses working one first
+// ─────────────────────────────────────────────────────────────────────────────
+async function fetchFeed(feed) {
+  // Build proxy order: try working one first
+  const order = workingProxy
+    ? [workingProxy, ...PROXIES.filter(p => p.name !== workingProxy.name)]
+    : PROXIES;
+
+  for (const proxy of order) {
+    try {
+      const url = proxy.build(feed.url);
+      const res = await fetch(url, {
+        signal: AbortSignal.timeout(10000),
+        headers: {'Accept': 'application/json, text/plain, */*'}
+      });
+      if (!res.ok) continue;
+      const items = await proxy.parse(res);
+      if (items && items.length > 0) {
+        workingProxy = proxy; // remember this worked
+        return items.map(i => ({...i, source: feed.name}));
+      }
+    } catch (err) {
+      // try next proxy
+    }
+  }
+  return [];
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// XML PARSING
+// ─────────────────────────────────────────────────────────────────────────────
+function parseXML(xml) {
+  try {
+    const doc = new DOMParser().parseFromString(xml, 'text/xml');
+    // handle Atom and RSS
+    const items = Array.from(doc.querySelectorAll('item,entry')).slice(0,12);
+    return items.map(el => {
+      const g = s => el.querySelector(s)?.textContent?.trim() || '';
+      const gAttr = (s,a) => el.querySelector(s)?.getAttribute(a) || '';
+      const link = g('link') || gAttr('link','href') || '#';
+      const desc = g('description') || g('summary') || g('content\\:encoded') || g('content');
+      const media = gAttr('media\\:thumbnail','url') || gAttr('media\\:content','url');
+      return {
+        title:   strip(g('title')),
+        excerpt: strip(desc),
+        link:    link.trim(),
+        date:    g('pubDate') || g('published') || g('updated') || g('dc\\:date'),
+        image:   media || extractImg(desc),
+      };
+    });
+  } catch { return []; }
+}
+
+function extractImg(html) {
+  if (!html) return null;
+  const m = html.match(/<img[^>]+src=["']([^"']+)["']/i);
+  return m ? m[1] : null;
+}
+
+function strip(html) {
+  if (!html) return '';
+  const d = document.createElement('div');
+  d.innerHTML = html;
+  return d.textContent.replace(/\s+/g,' ').trim();
+}
+
+function ago(ds) {
+  if (!ds) return '';
+  try {
+    const diff = Math.floor((Date.now() - new Date(ds)) / 60000);
+    if (diff < 1)    return 'adesso';
+    if (diff < 60)   return `${diff} min fa`;
+    if (diff < 1440) return `${Math.floor(diff/60)}h fa`;
+    return new Date(ds).toLocaleDateString('it-IT',{day:'numeric',month:'short'});
+  } catch { return ''; }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// LOAD SECTION — fetches feeds in parallel, with individual timeouts
+// ─────────────────────────────────────────────────────────────────────────────
+async function loadSection(idx) {
+  const s = sections[idx];
+  const panel = document.getElementById('panel-'+s.id);
+  if (!panel) return;
+  panel.innerHTML = loadingHTML();
+  document.getElementById('last-update').textContent = 'Raccolta notizie…';
+
+  // Fetch all feeds in parallel; each has its own timeout chain via fetchFeed
+  const results = await Promise.allSettled(s.feeds.map(f => fetchFeed(f)));
+  let articles = results.flatMap(r => r.status === 'fulfilled' ? r.value : []);
+
+  // Deduplicate by title similarity
+  const seen = new Set();
+  articles = articles.filter(a => {
+    const key = a.title.slice(0,40).toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key); return true;
+  });
+
+  articles.sort((a,b) => new Date(b.date) - new Date(a.date));
+  cache[s.id] = articles;
+  render(panel, articles, idx);
+
+  const now = new Date();
+  const proxyNote = workingProxy ? ` · via ${workingProxy.name}` : '';
+  document.getElementById('last-update').textContent =
+    `Aggiornato alle ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}${proxyNote}`;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// RENDER
+// ─────────────────────────────────────────────────────────────────────────────
+function render(panel, articles, idx) {
+  if (!articles.length) {
+    panel.innerHTML = `<div class="error-state">
+      <p>Nessuna notizia caricata.<br>Riprova o controlla le fonti attive.</p>
+      <button class="retry-btn" onclick="retrySection(${idx})">↺ Riprova</button>
+    </div>`;
+    return;
+  }
+  let html = '<div class="articles-grid">';
+  articles.forEach((a,i) => {
+    if (i===0)    html += leadHTML(a);
+    else if(i<6)  html += cardHTML(a);
+    else {
+      if(i===6) html += `<div class="section-divider">Altre notizie</div>`;
+      html += smallHTML(a);
+    }
+  });
+  html += '</div>';
+  panel.innerHTML = html;
+}
+
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function openLink(url){ if(url&&url!=='#') window.open(url,'_blank','noopener'); }
+
+function leadHTML(a) {
+  const img = a.image ? `<img class="lead-img" src="${esc(a.image)}" alt="" loading="lazy" onerror="this.style.display='none'"/>` : '';
+  return `<div class="article-lead" onclick="openLink('${esc(a.link)}')">
+    ${img}
+    <div class="source-tag">${esc(a.source)}</div>
+    <h2>${esc(a.title)}</h2>
+    ${a.excerpt?`<p class="excerpt">${esc(a.excerpt.slice(0,240))}</p>`:''}
+    <span class="meta">${ago(a.date)}</span>
+  </div>`;
+}
+
+function cardHTML(a) {
+  const img = a.image
+    ? `<img class="thumb" src="${esc(a.image)}" alt="" loading="lazy" onerror="this.style.display='none'"/>`
+    : '<div style="width:68px;flex-shrink:0"></div>';
+  return `<div class="article-card" onclick="openLink('${esc(a.link)}')">
+    <div>
+      <div class="source-tag">${esc(a.source)}</div>
+      <h3>${esc(a.title)}</h3>
+      <span class="meta">${ago(a.date)}</span>
+    </div>${img}
+  </div>`;
+}
+
+function smallHTML(a) {
+  return `<div class="article-small" onclick="openLink('${esc(a.link)}')">
+    <div class="source-tag">${esc(a.source)}</div>
+    <h4>${esc(a.title)}</h4>
+  </div>`;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FONTI
+// ─────────────────────────────────────────────────────────────────────────────
+function buildFontiHTML() {
+  let html = `<div class="fonti-note">
+    Gestisci le fonti di Strato. Aggiungi qualsiasi testata con RSS pubblico,
+    rimuovi quelle che non ti servono. Le modifiche si salvano sul dispositivo.
+  </div>
+  <div class="add-fonte-form">
+    <h3>Aggiungi fonte</h3>
+    <div class="form-field"><label>Nome testata</label>
+      <input type="text" id="new-name" placeholder="es. Corriere della Sera"/></div>
+    <div class="form-field"><label>URL feed RSS</label>
+      <input type="url" id="new-url" placeholder="https://…/feed" autocapitalize="none" autocorrect="off"/></div>
+    <div class="form-field"><label>Sezione</label>
+      <select id="new-section">${sections.map(s=>`<option value="${s.id}">${s.label}</option>`).join('')}</select></div>
+    <button class="btn-add" onclick="addFonte()">+ Aggiungi</button>
+  </div>`;
+
+  sections.forEach(s => {
+    html += `<div class="fonti-section">
+      <div class="fonti-section-title">${s.icon||''} ${s.label}</div>`;
+    s.feeds.forEach((f,fi) => {
+      html += `<div class="fonte-row">
+        <div class="fonte-info">
+          <div class="fonte-name">${esc(f.name)}</div>
+          <div class="fonte-url">${esc(f.url)}</div>
+        </div>
+        <button class="btn-remove" onclick="removeFonte('${s.id}',${fi})">×</button>
+      </div>`;
+    });
+    html += '</div>';
+  });
+  return html;
+}
+
+function refreshFontiPanel() {
+  const p = document.getElementById('panel-fonti');
+  if (p) p.innerHTML = buildFontiHTML();
+}
+
+function addFonte() {
+  const name = document.getElementById('new-name').value.trim();
+  const url  = document.getElementById('new-url').value.trim();
+  const sid  = document.getElementById('new-section').value;
+  if (!name || !url) { showToast('Inserisci nome e URL'); return; }
+  if (!url.startsWith('http')) { showToast('URL non valido'); return; }
+  const sec = sections.find(s => s.id === sid);
+  if (!sec) return;
+  sec.feeds.push({name, url});
+  saveSections();
+  delete cache[sid];
+  refreshFontiPanel();
+  showToast(`✓ ${name} aggiunta`);
+}
+
+function removeFonte(sid, fi) {
+  const sec = sections.find(s => s.id === sid);
+  if (!sec) return;
+  const removed = sec.feeds.splice(fi, 1)[0];
+  saveSections();
+  delete cache[sid];
+  refreshFontiPanel();
+  showToast(`Rimossa: ${removed.name}`);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// UTILS
+// ─────────────────────────────────────────────────────────────────────────────
+function loadingHTML() {
+  return `<div class="loading-state">
+    <div class="loading-dots"><span></span><span></span><span></span></div>
+    <p class="loading-text">Raccolta notizie…</p>
+  </div>`;
+}
+
+function refreshCurrent() {
+  if (current === sections.length) return;
+  workingProxy = null; // reset so we rediscover best proxy
+  delete cache[sections[current].id];
+  loadSection(current);
+  showToast('Aggiornamento…');
+}
+
+function retrySection(idx) {
+  workingProxy = null;
+  delete cache[sections[idx].id];
+  loadSection(idx);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SERVICE WORKER
+// ─────────────────────────────────────────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  const sw = `const C='strato-v3';
+self.addEventListener('install',e=>{self.skipWaiting()});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))));self.clients.claim()});
+self.addEventListener('fetch',e=>{
+  const u=e.request.url;
+  if(u.includes('fonts.googleapis')||u.includes('fonts.gstatic')){
+    e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{
+      caches.open(C).then(c=>c.put(e.request,res.clone()));return res;
+    })));
+  }
+});`;
+  const blob = new Blob([sw],{type:'application/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
+}
+
+init();
+</script>
+
+</body>
+</html>
